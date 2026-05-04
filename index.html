@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartBook</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+    body{background:#05070d;color:#e5e7eb}
+    header{background:radial-gradient(circle at top right,rgba(212,175,55,.25),transparent 25%),linear-gradient(135deg,#020617,#050505 65%,#1f1604);color:white;padding:34px 18px;border-bottom:1px solid rgba(212,175,55,.22)}
+    .container{max-width:1180px;margin:0 auto}
+    h1{font-size:52px;line-height:1;margin-bottom:8px}
+    h2{font-size:27px;margin-bottom:4px}
+    h3{margin-bottom:8px}
+    .gold{color:#d4af37}
+    .subtitle{color:#d4af37;font-size:18px}.app-shell{background:#080b12;border:1px solid rgba(212,175,55,.16);border-radius:30px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+    main{padding:20px 18px 60px}
+    .tabs{display:flex;gap:10px;overflow-x:auto;margin:22px 0}
+    .tab{white-space:nowrap;border:1px solid rgba(255,255,255,.12);background:#0f172a;color:#cbd5e1;border-radius:14px;padding:12px 15px;font-weight:800;cursor:pointer}
+    .tab.active{background:#050505;color:#d4af37;border-color:#d4af37}
+    .section{display:none}.section.active{display:block}
+    .section-title{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+    .icon{width:44px;height:44px;border-radius:15px;background:#050505;color:#d4af37;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .desc{color:#64748b;font-size:14px;line-height:1.45}
+    .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+    .card{background:#0f172a;color:#e5e7eb;border-radius:22px;padding:20px;border:1px solid rgba(255,255,255,.10);box-shadow:0 16px 45px rgba(0,0,0,.22)}.card .desc{color:#94a3b8}.card h3,.card h2{color:#f8fafc}
+    .btn{border:none;border-radius:14px;padding:12px 16px;background:#111827;color:white;font-weight:800;cursor:pointer}.btn.gold{background:#d4af37;color:#050505}.btn.outline{background:white;color:#111827;border:1px solid #cbd5e1}.btn.danger{background:#fee2e2;color:#991b1b}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    input,select,textarea{width:100%;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;margin-top:7px;font-size:15px;background:#020617;color:#e5e7eb}
+    label{display:block;font-size:14px;font-weight:800;margin-bottom:12px}textarea{min-height:95px;resize:vertical}
+    .dashboard{background:radial-gradient(circle at top right,rgba(212,175,55,.24),transparent 38%),linear-gradient(135deg,#020617,#0f172a 65%,#1f1604);border:1px solid rgba(212,175,55,.35);color:white;border-radius:26px;padding:22px;margin-bottom:18px}.dashboard .desc{color:#cbd5e1}
+    .report-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px;min-height:112px}.report-card small{display:block;color:#d1d5db;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px}.report-card strong{display:block;color:white;font-size:27px;margin-bottom:5px}.report-card span{color:#cbd5e1;font-size:13px}
+    .progress{height:13px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:10px 0}.fill{height:100%;background:#d4af37;border-radius:999px;width:0%}.dark-progress{height:18px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin-top:10px}.dark-fill{height:100%;background:#d4af37;width:0%}
+    .item{border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px;margin-bottom:10px;background:#111827;color:#e5e7eb}.item .desc{color:#94a3b8}.badge{display:inline-block;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:800}.black{background:#050505;color:#d4af37}.gray{background:#f1f5f9;color:#334155}.red{background:#fee2e2;color:#991b1b}
+    .mini{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px;text-align:center}.mini strong{display:block;font-size:22px}.mini span{font-size:12px;color:#94a3b8}
+    .habit-table{overflow-x:auto}.habit-grid{border-collapse:collapse;width:100%;min-width:760px;border-radius:16px;overflow:hidden}.habit-grid th,.habit-grid td{border:1px solid rgba(255,255,255,.10);padding:10px;text-align:center;background:#0b1220;color:#e5e7eb}.habit-grid th{background:#050505;color:#d4af37;font-weight:900}.habit-grid th:first-child,.habit-grid td:first-child{text-align:left;min-width:210px}.habit-grid tr:nth-child(even) td{background:#111827}.check{width:24px;height:24px;accent-color:#d4af37}
+    .timer{background:#050505;color:#d4af37;border-radius:24px;padding:30px;text-align:center;margin:14px 0}.time{font-size:52px;font-weight:900}
+    .countdown-box{background:linear-gradient(135deg,#050505,#111827 70%,#2b2107);border:1px solid rgba(212,175,55,.28);border-radius:24px;padding:22px;color:white;margin-bottom:16px}
+    .countdown-display{font-size:38px;font-weight:900;color:#d4af37;margin:12px 0}
+    .countdown-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .countdown-mini{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;text-align:center}
+    .countdown-mini strong{display:block;font-size:24px;color:white}.countdown-mini span{font-size:12px;color:#cbd5e1}
+    .subject-row{border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:14px;margin-bottom:10px;background:#111827;color:#e5e7eb}.topic-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;text-align:center;font-size:12px}.topic-stats div{background:#020617;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px;color:#cbd5e1}.topic-stats strong{font-size:15px}
+    .notice{background:#ecfdf5;border:1px solid #bbf7d0;color:#166534;padding:12px;border-radius:14px;margin-top:12px;display:none}.chart-card{min-height:360px}.chart-card canvas{width:100%!important;max-height:300px}.method-bars{display:grid;gap:14px;margin-top:12px}.method-row{display:grid;grid-template-columns:160px 1fr 50px;gap:12px;align-items:center}.method-track{height:13px;background:#e5e7eb;border-radius:999px;overflow:hidden}.method-fill{height:100%;background:linear-gradient(90deg,#2563eb,#22c55e);border-radius:999px;width:0%}
+    .premium-hero{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-bottom:18px}
+    .premium-panel{background:radial-gradient(circle at top right,rgba(212,175,55,.20),transparent 38%),#090d16;border:1px solid rgba(212,175,55,.25);border-radius:28px;padding:22px;color:white;box-shadow:0 22px 60px rgba(0,0,0,.30)}
+    .premium-number{font-size:48px;font-weight:900;color:#fff;line-height:1;margin-top:6px}.premium-label{color:#d4af37;text-transform:uppercase;font-size:12px;font-weight:900;letter-spacing:.08em}.premium-sub{color:#94a3b8;margin-top:8px}
+    .premium-goals{background:#080808;color:white;border-radius:26px;padding:22px;margin-bottom:18px;border:1px solid rgba(212,175,55,.28);box-shadow:0 18px 45px rgba(0,0,0,.18)}
+    .premium-goals h3{color:white}.premium-goals .desc{color:#cbd5e1}
+    .goal-row{display:grid;grid-template-columns:140px 1fr 150px;gap:14px;align-items:center;margin:14px 0}
+    .goal-track{height:18px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+    .goal-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#d4af37,#84cc16);width:0%}
+    .goal-value{text-align:right;color:#d1d5db;font-size:13px;font-weight:800}
+    .distribution-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:18px}
+    .distribution-card{background:#111827;color:white;border-radius:22px;padding:20px;border:1px solid rgba(212,175,55,.2)}
+    .distribution-card h3{color:white}.distribution-card canvas{max-height:270px}
+    .premium-goals{background:#080808;color:white;border-radius:26px;padding:22px;margin-bottom:18px;border:1px solid rgba(212,175,55,.28);box-shadow:0 18px 45px rgba(0,0,0,.18)}
+    .premium-goals h3{color:white}.premium-goals .desc{color:#cbd5e1}
+    .goal-row{display:grid;grid-template-columns:140px 1fr 150px;gap:14px;align-items:center;margin:14px 0}
+    .goal-track{height:18px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+    .goal-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#d4af37,#84cc16);width:0%}
+    .goal-value{text-align:right;color:#d1d5db;font-size:13px;font-weight:800}
+    .distribution-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:18px}
+    .distribution-card{background:#111827;color:white;border-radius:22px;padding:20px;border:1px solid rgba(212,175,55,.2)}
+    .distribution-card h3{color:white}.distribution-card canvas{max-height:270px}
+    @media(max-width:900px){.g2,.g3,.g4,.premium-hero,.distribution-grid{grid-template-columns:1fr}h1{font-size:42px}.time{font-size:38px}.topic-stats{grid-template-columns:repeat(2,1fr)}.goal-row{grid-template-columns:1fr}.goal-value{text-align:left}.premium-number{font-size:38px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1><span class="gold">Smart</span>Book</h1>
+      <p class="subtitle">Organização, Desempenho e Aprovação.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="container app-shell">
+      <div class="tabs">
+        <button class="tab active" id="tab-dashboard" onclick="openTab('dashboard')">📊 Geral</button>
+        <button class="tab" id="tab-habitos" onclick="openTab('habitos')">☑ Hábitos</button>
+        <button class="tab" id="tab-editais" onclick="openTab('editais')">▤ Editais</button>
+        <button class="tab" id="tab-metas" onclick="openTab('metas')">🎯 Meta </button>
+        <button class="tab" id="tab-estudo" onclick="openTab('estudo')">⏱ Estudo e Revisão</button>
+        <button class="tab" id="tab-questoes" onclick="openTab('questoes')">🧠 Questões e Erros</button>
+        <button class="tab" id="tab-planejamento" onclick="openTab('planejamento')">🗓 Planejamento</button>
+        <button class="tab" id="tab-editar" onclick="openTab('editar')">✎ Editar</button>
+      </div>
+
+      <section id="dashboard" class="section active">
+        <div class="premium-hero">
+          <div class="premium-panel">
+            <div class="premium-label"></div>
+            <div class="premium-number" id="premiumDays">0 dias</div>
+            <p class="premium-sub">Sequência e constância de estudo no edital selecionado.</p>
+          </div>
+          <div class="premium-panel">
+            <div class="premium-label">Total </div>
+            <div class="premium-number" id="premiumHours">0h00min</div>
+            <p class="premium-sub" id="premiumAverage">Média: 0h00min/dia</p>
+          </div>
+        </div>
+        <div class="dashboard">
+          <div class="section-title"><div class="icon">📊</div><div><p class="desc" style="color:#d4af37;font-weight:900;text-transform:uppercase"></p><h2>Estatísticas</h2></div></div>
+          <div class="grid g4">
+            <div class="report-card"><small>⏱ Tempo total</small><strong id="dTempo">0h00min</strong><span id="dMedia">Média: 0h00min/dia</span></div>
+            <div class="report-card"><small>📅 Dias de estudo</small><strong><span id="dDias">0</span> / <span id="dTotalDias">0</span></strong><span id="dConstancia">0 dias sem estudar • 0%</span></div>
+            <div class="report-card"><small>🎯 Questões</small><strong id="dAcerto">0%</strong><span id="dQuestoes">0 questões</span></div>
+            <div class="report-card"><small>📖 Páginas lidas</small><strong id="dPaginas">0</strong><span id="dPaginasInfo">Doutrina: 0 • Lei: 0</span></div>
+            <div class="report-card"><small>✓ Simulados</small><strong id="dSimulados">0</strong><span>Registro manual nas questões</span></div>
+            <div class="report-card"><small>🧩 Quizzes</small><strong id="dQuizzes">0</strong><span>0 questões • 0% acertos</span></div>
+            <div class="report-card"><small>❔ Flashcards</small><strong id="dFlashcards">0</strong><span id="dFlashcardsTempo">Tempo: 0h00min</span></div>
+            <div class="report-card"><small>🔥 Sequência</small><strong id="dSequencia">0 dias</strong><span>Maior sequência de estudos</span></div>
+          </div>
+          <div style="margin-top:18px"><h3>Meta de aprovação</h3><p class="desc">Baseada no percentual de acertos.</p><div class="dark-progress"><div class="dark-fill" id="dMeta"></div></div></div>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:18px">
+          <div class="card chart-card"><h3>Horas por matéria</h3><canvas id="chartHoursBySubject"></canvas></div>
+          <div class="card chart-card"><h3>Total de questões  id="chartQuestionAccuracy"></canvas></div>
+        </div>
+        <div class="premium-goals">
+          <h3>Meta de aprovação</h3>
+          <p class="desc">Controle estratégico por tipo de atividade.</p>
+          <div id="approvalGoals"></div>
+        </div>
+
+        <div class="distribution-grid">
+          <div class="distribution-card">
+            <h3>Distribuição de tempo</h3>
+            <p class="desc">Por atividade registrada.</p>
+            <div id="methodBars" class="method-bars"></div>
+          </div>
+          <div class="distribution-card">
+            <h3>Estudo vs Revisão</h3>
+            <p class="desc">Separação do tempo estudado.</p>
+            <canvas id="chartStudyReview"></canvas>
+          </div>
+        </div>
+        <div class="grid g3" id="editalPerformance"></div>
+      </section>
+
+      <section id="habitos" class="section">
+        <div class="section-title"><div class="icon">☑</div><div><h2> Hábitos</h2><p class="desc">Controle semanal no estilo checklist.</p></div></div>
+        <div class="grid g2">
+          <div class="card"><h3>Novo hábito</h3><div class="actions"><input id="habitName" placeholder="Ex.: Leitura / Estudo"/><button class="btn gold" onclick="addHabit()">Adicionar</button></div></div>
+          <div class="card"><h3>Resumo</h3><div class="grid g3"><div class="mini"><strong id="habitProgress">0%</strong><span>progresso</span></div><div class="mini"><strong id="habitDone">0</strong><span>feito</span></div><div class="mini"><strong id="habitTotal">0</strong><span>total</span></div></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="habit-table" id="habitTable"></div></div>
+      </section>
+
+      <section id="editais" class="section"><div class="section-title"><div class="icon">▤</div><div><h2>Editais</h2><p class="desc">Dados principais do edital selecionado.</p></div></div><div id="editalDetails" class="grid g2"></div></section>
+      <section id="metas" class="section"><div class="section-title"><div class="icon">🎯</div><div><h2>Metas por Matéria</h2><p class="desc">Controle de páginas, questões, acertos, tempo e progresso por matéria.</p></div></div><div class="card" id="subjectGoals"></div></section>
+
+      <section id="estudo" class="section">
+        <div class="section-title"><div class="icon">⏱</div><div><h2>Estudo e Revisão</h2><p class="desc">Estudo: doutrina, lei, questões, videoaula, jurisprudência e revisão.</p></div></div>
+        <div class="grid g2">
+          <div class="card">
+            <label>Edital<select id="studyEdital" onchange="setActive(this.value)"></select></label>
+            <label>Matéria<select id="studySubject" onchange="refreshTopicOptions()"></select></label>
+            <label>Assunto<select id="studyTopic"></select></label>
+            <label>Tipo<select id="studyType"><option>Estudo - Doutrina</option><option>Estudo - Lei seca</option><option>Estudo - Questões</option><option>Revisão - Flashcards</option><option>Revisão - Questões novas</option><option>Videoaula</option><option>Jurisprudência</option></select></label>
+            <label>Páginas lidas na sessão<input type="number" id="studyPages" value="0" min="0"/></label>
+            <div class="timer"><p>Tempo da sessão</p><div class="time" id="timerText">00:00:00</div><p id="timerStatus">Pronto para iniciar</p></div>
+            <div class="actions"><button class="btn gold" onclick="startTimer()">Iniciar</button><button class="btn outline" onclick="pauseTimer()">Pausar</button><button class="btn" onclick="saveSession()">Salvar</button><button class="btn danger" onclick="resetTimer()">Zerar</button></div>
+          </div>
+          <div class="card"><h3>Histórico</h3><div id="historyList"></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Revisões 7-14-21</h3><div class="grid g3" id="reviewList"></div></div>
+      </section>
+
+      <section id="questoes" class="section">
+        <div class="section-title"><div class="icon">🧠</div><div><h2>Questões e Caderno de Erros</h2><p class="desc">Registre desempenho e transforme erro em revisão.</p></div></div>
+        <div class="grid g2">
+          <div class="card">
+            <label>Edital<select id="qEdital" onchange="setActive(this.value)"></select></label>
+            <label>Matéria<select id="qSubject" onchange="refreshQuestionTopics()"></select></label>
+            <label>Assunto<select id="qTopic"></select></label>
+            <label>Pergunta<textarea id="qText" placeholder="Cole a pergunta aqui"></textarea></label>
+            <div class="grid g3"><label>Questões<input type="number" id="qTotal" value="10" min="0"></label><label>Acertos<input type="number" id="qCorrect" value="7" min="0"></label><label>Erros<input type="number" id="qWrong" value="3" min="0"></label></div>
+            <label>Por que errou?<textarea id="qReason"></textarea></label><label>Explicação correta<textarea id="qExplain"></textarea></label>
+            <button class="btn gold" onclick="saveQuestions()">Salvar desempenho</button><div class="notice" id="qMsg"></div>
+          </div>
+          <div class="card"><h3>Desempenho por assunto</h3><div id="performanceList"></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Caderno de erros</h3><div class="grid g2" id="errorList"></div></div>
+      </section>
+
+      <section id="planejamento" class="section">
+        <div class="section-title"><div class="icon">🗓</div><div><h2>Planejamento</h2><p class="desc">Crie um cronograma fixo ou ciclo de estudos.</p></div></div>
+        <div class="countdown-box">
+          <h3>⏰ Temporizador do período de estudos</h3>
+          <p class="desc">Informe o dia que inicia a aula/estudo e o dia que finaliza. A contagem regressiva começa automaticamente.</p>
+          <div class="grid g2" style="margin-top:14px">
+            <label>Data de início<input type="date" id="countStart" onchange="saveCountdownDates()"></label>
+            <label>Data final<input type="date" id="countEnd" onchange="saveCountdownDates()"></label>
+          </div>
+          <div class="countdown-display" id="countdownMain">Defina as datas</div>
+          <div class="countdown-grid">
+            <div class="countdown-mini"><strong id="countTotalDays">0</strong><span>dias totais</span></div>
+            <div class="countdown-mini"><strong id="countRemainingDays">0</strong><span>dias restantes</span></div>
+            <div class="countdown-mini"><strong id="countElapsedDays">0</strong><span>dias decorridos</span></div>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h3>Cronograma</h3><label>Início<input type="date" id="planStart"></label><label>Prova<input type="date" id="planExam"></label><label>Matérias por dia<input type="number" id="planSubjects" value="2" min="1"></label><label>Minutos por matéria<input type="number" id="planMinutes" value="60" min="10"></label><button class="btn gold" onclick="generatePlan()">Gerar cronograma</button></div>
+          <div class="card"><h3>Ciclo de estudos</h3><label>Tempo por bloco<input type="number" id="cycleMinutes" value="60" min="10"></label><label>Quantidade de blocos<input type="number" id="cycleBlocks" value="12" min="1"></label><label>Modelo<select id="cycleModel"><option value="normal">Normal</option><option value="questoes">Com questões ao final</option><option value="revisao">Com revisão 7-14-21</option></select></label><button class="btn gold" onclick="generateCycle()">Gerar ciclo</button></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Cronograma gerado</h3><div id="planList"></div></div><div class="card"><h3>Ciclo gerado</h3><div id="cycleList"></div></div></div>
+      </section>
+
+      <section id="editar" class="section">
+        <div class="section-title"><div class="icon">✎</div><div><h2>Editar</h2><p class="desc">Adicionar matérias, assuntos e metas no edital selecionado.</p></div></div>
+        <div class="grid g2"><div class="card"><h3>Matéria</h3><label>Edital<select id="editEdital" onchange="setActive(this.value)"></select></label><label>Nova matéria<input id="newSubject" placeholder="Ex.: Direito Penal"></label><button class="btn gold" onclick="addSubject()">Adicionar matéria</button><hr style="margin:18px 0"><label>Matéria<select id="editSubject"></select></label><label>Novo assunto<input id="newTopic" placeholder="Ex.: Teoria do crime"></label><button class="btn" onclick="addTopic()">Adicionar assunto</button></div><div class="card"><h3>Matérias cadastradas</h3><div id="editList"></div></div></div>
+      </section>
+    </div>
+  </main>
+
+<script>
+const defaultEditais=[
+{id:'pge',nome:'Preparação Total - PGE - Procurador Estadual 2026',sub:'Procuradoria Geral do Estado',prova:'2026-12-31',salario:'A definir',banca:'Preparação Total PGE',requisito:'Bacharelado em Direito + OAB',conteudos:[['Direito Constitucional',[]],['Direito Administrativo',[]],['Direito Tributário',[]],['Legislação Tributária',[]],['Direito Financeiro',[]],['Direito Previdenciário',[]],['Direito Civil',[]],['Direito Processual Civil',[]],['Direito Penal',[]],['Direito Processual Penal',[]],['Direito Ambiental',[]],['Direito Empresarial',[]],['Direito do Trabalho',[]],['Direito Processual do Trabalho',[]],['Temas Quentes para Advocacia Pública',[]],['Bônus - Discursiva para Advocacia Pública',[]],['Bônus - Fazenda Pública em Juízo',[]],['Informativos de Jurisprudência (STJ e STF)',[]],['Bônus - Inteligência e Equilíbrio Emocional',[]]]},
+{id:'fac-direito',nome:'Faculdade de Direito',sub:'São Lucas 2023 a 2027',prova:'2027-12-31',salario:'—',banca:'Faculdade',requisito:'Rotina acadêmica',conteudos:[['Disciplinas',['Aulas','Trabalhos','Provas']],['Atividades',['Prazos','Seminários','Leituras']]]},
+{id:'fac-contabilidade',nome:'Faculdade de Ciências Contábeis',sub:'Estácio 2026 a 2029',prova:'2029-12-31',salario:'—',banca:'Faculdade',requisito:'Rotina acadêmica',conteudos:[['Contabilidade',['Aulas','Exercícios','Provas']],['Responsabilidades',['Prazos','Atividades','Rotina']]]}
+];
+const habitsDefault=['Acordar às 5h','Academia','Leitura / Estudo','Planejar o dia','Organizar finanças','Trabalho','Sem redes sociais','Escrita do dia'];
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function store(){localStorage.setItem('sb2_data',JSON.stringify(data))}
+const SMARTBOOK_VERSION='2026-05-03-nomes-corrigidos';
+let data=load('sb2_data',{active:'ji-endemias',editais:defaultEditais,subjects:{},sessions:[],errors:[],habits:habitsDefault.map((h,i)=>({id:i+1,name:h,checks:{}})),version:SMARTBOOK_VERSION});
+if(data.version!==SMARTBOOK_VERSION){
+  data.editais=defaultEditais;
+  data.subjects={};
+  data.version=SMARTBOOK_VERSION;
+  store();
+}
+if(!data.editais || !Array.isArray(data.editais)) data.editais=defaultEditais;
+data.editais=defaultEditais;
+let timer=0,running=false,int=null,chartHoursBySubject=null,chartQuestionAccuracy=null,chartStudyReview=null,countdownInterval=null;
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtDate(d){if(!d)return'—';let[a,b,c]=d.split('-');return`${c}/${b}/${a}`}
+function seconds(s){s=Math.max(0,Number(s||0));let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+function hm(s){s=Math.max(0,Number(s||0));let h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return`${h}h${String(m).padStart(2,'0')}min`}
+function activeEdital(){return data.editais.find(e=>e.id===data.active)||data.editais[0]}
+function ensureSubjects(){let e=activeEdital();if(!e)return;if(!data.subjects)data.subjects={};if(!data.subjects[e.id]||!Array.isArray(data.subjects[e.id])){data.subjects[e.id]=e.conteudos.map((c,i)=>({id:Date.now()+i,name:c[0],metaPages:0,topics:c[1].map((t,j)=>({id:Date.now()+i*100+j,name:t,status:'Não iniciado',pages:0,questions:0,correct:0,wrong:0}))}));store();}}
+function subjects(){ensureSubjects();return data.subjects[data.active]||[]}
+function allTopics(){return subjects().flatMap(s=>s.topics.map(t=>({...t,subject:s.name})))}
+function acc(c,q){return q?Math.round(c/q*100):0}
+function sumStats(){let ts=allTopics(),q=ts.reduce((a,t)=>a+Number(t.questions||0),0),c=ts.reduce((a,t)=>a+Number(t.correct||0),0),w=ts.reduce((a,t)=>a+Number(t.wrong||0),0),p=ts.reduce((a,t)=>a+Number(t.pages||0),0),sessions=data.sessions.filter(s=>s.edital===data.active),secs=sessions.reduce((a,s)=>a+s.seconds,0),video=sessions.filter(s=>(s.type||'').toLowerCase().includes('video')).reduce((a,s)=>a+s.seconds,0);let days=[...new Set(sessions.map(s=>s.date))];let byDay={};sessions.forEach(s=>{byDay[s.date]=(byDay[s.date]||0)+s.seconds});let bestDay=Math.max(0,...Object.values(byDay));return{q,c,w,p,secs,video,days:days.length,bestDay,accuracy:acc(c,q)}}
+function openTab(t){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(s=>s.classList.remove('active'));let section=document.getElementById(t),tab=document.getElementById('tab-'+t);if(section)section.classList.add('active');if(tab)tab.classList.add('active');render()}
+function setActive(id){data.active=id;ensureSubjects();store();render()}
+function setText(id,v){let el=document.getElementById(id);if(el)el.textContent=v}
+function setWidth(id,v){let el=document.getElementById(id);if(el)el.style.width=v}
+function render(){ensureSubjects();let e=activeEdital(),s=sumStats();loadCountdownDates();updateCountdown();setText('dTempo',hm(s.secs+timer));setText('dMedia',`Média: ${hm(s.days?Math.round(s.secs/s.days):0)}/dia`);setText('dDias',s.days);setText('dTotalDias',s.days);setText('dConstancia',`0 dias sem estudar • ${s.days?100:0}%`);setText('dAcerto',s.accuracy+'%');setText('dQuestoes',`${s.q} questões (${s.c} ✓ / ${s.w} ✕)`);setText('dPaginas',s.p);setText('dPaginasInfo',`Doutrina: ${s.p} • Lei: 0`);setText('dSequencia',bestStreak()+' dias');setText('premiumDays',`${s.days} dias`);setText('premiumHours',hm(s.secs+timer));setText('premiumAverage',`Média: ${hm(s.days?Math.round(s.secs/s.days):0)}/dia`);setWidth('dMeta',s.accuracy+'%');renderCharts();renderEditalPerformance();renderHabits();renderEditalDetails();renderGoals();renderDropdowns();renderHistory();renderReviews();renderPerformance();renderErrors();renderEditList();updateTimer()}
+function bestStreak(){let ds=[...new Set(data.sessions.filter(s=>s.edital===data.active).map(s=>s.date))].sort(),best=0,cur=0,prev=null;ds.forEach(d=>{let diff=prev?(new Date(d)-new Date(prev))/86400000:1;cur=diff===1?cur+1:1;best=Math.max(best,cur);prev=d});return best}
+function getSubjectHours(){return subjects().map(sub=>{let secs=data.sessions.filter(x=>x.edital===data.active&&x.subject===sub.name).reduce((a,x)=>a+x.seconds,0);return{name:sub.name,hours:Math.round((secs/3600)*100)/100}})}
+function getQuestionTotals(){let st=sumStats();return{correct:st.c,wrong:st.w,total:st.q,accuracy:st.accuracy}}
+function getStudyMethods(){let sessions=data.sessions.filter(s=>s.edital===data.active),total=sessions.reduce((a,s)=>a+s.seconds,0),map={};sessions.forEach(s=>{let type=s.type||'Estudo';map[type]=(map[type]||0)+s.seconds});return Object.entries(map).map(([name,secs])=>({name,secs,percent:total?Math.round(secs/total*100):0})).sort((a,b)=>b.secs-a.secs)}
+function renderCharts(){renderHoursChart();renderAccuracyChart();renderMethodBars();renderApprovalGoals();renderStudyReviewChart()}
+function renderHoursChart(){let el=document.getElementById('chartHoursBySubject');if(!el||typeof Chart==='undefined')return;let rows=getSubjectHours(),labels=rows.map(r=>r.name),values=rows.map(r=>r.hours);if(chartHoursBySubject)chartHoursBySubject.destroy();chartHoursBySubject=new Chart(el,{type:'bar',data:{labels,datasets:[{label:'Horas estudadas',data:values,backgroundColor:['#0f766e','#dc2626','#059669','#f59e0b','#9f1239','#f97316','#38bdf8','#c4a15a','#6b21a8','#e11d48','#2563eb','#16a34a']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Horas'}},x:{ticks:{maxRotation:45,minRotation:45}}}}})}
+function renderAccuracyChart(){let el=document.getElementById('chartQuestionAccuracy');if(!el||typeof Chart==='undefined')return;let q=getQuestionTotals();if(chartQuestionAccuracy)chartQuestionAccuracy.destroy();chartQuestionAccuracy=new Chart(el,{type:'doughnut',data:{labels:['Acertos','Erros'],datasets:[{data:[q.correct,q.wrong],backgroundColor:['#10b981','#ef4444'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'}}}})}
+function renderMethodBars(){let box=document.getElementById('methodBars');if(!box)return;let rows=getStudyMethods();box.innerHTML=rows.length?'':'<p class="desc">Nenhuma sessão registrada ainda.</p>';rows.forEach(r=>{let div=document.createElement('div');div.className='method-row';div.innerHTML=`<strong>${r.name}</strong><div class="method-track"><div class="method-fill" style="width:${r.percent}%"></div></div><span>${r.percent}%</span>`;box.appendChild(div)})}
+function renderApprovalGoals(){let box=document.getElementById('approvalGoals');if(!box)return;let st=sumStats();let sessions=data.sessions.filter(s=>s.edital===data.active);let flash=sessions.filter(s=>(s.type||'').toLowerCase().includes('flash')).reduce((a,s)=>a+s.seconds,0);let jurisprudencia=sessions.filter(s=>(s.type||'').toLowerCase().includes('juris')).reduce((a,s)=>a+s.seconds,0);let metas=[{nome:'Leitura',feito:st.p,total:8000,sufixo:'páginas'},{nome:'Questões',feito:st.q,total:5000,sufixo:'questões'},{nome:'Jurisprudência',feito:Math.round(jurisprudencia/3600),total:200,sufixo:'horas'},{nome:'Flashcards',feito:Math.round(flash/60),total:20000,sufixo:'min'},{nome:'Simulados',feito:0,total:500,sufixo:'simulados'}];box.innerHTML=metas.map(m=>{let pct=m.total?Math.min(100,Math.round(m.feito/m.total*100)):0;return `<div class="goal-row"><strong>${m.nome}</strong><div class="goal-track"><div class="goal-bar" style="width:${pct}%"></div></div><div class="goal-value">${m.feito} / ${m.total} ${m.sufixo} (${pct}%)</div></div>`}).join('')}
+function renderStudyReviewChart(){let el=document.getElementById('chartStudyReview');if(!el||typeof Chart==='undefined')return;let sessions=data.sessions.filter(s=>s.edital===data.active);let estudo=sessions.filter(s=>!(s.type||'').toLowerCase().includes('revis')).reduce((a,s)=>a+s.seconds,0);let revisao=sessions.filter(s=>(s.type||'').toLowerCase().includes('revis')).reduce((a,s)=>a+s.seconds,0);if(chartStudyReview)chartStudyReview.destroy();chartStudyReview=new Chart(el,{type:'doughnut',data:{labels:['Estudo','Revisão'],datasets:[{data:[Math.round(estudo/60),Math.round(revisao/60)],backgroundColor:['#d4af37','#22c55e'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{color:'#fff'}}}}})}
+function renderEditalPerformance(){let box=document.getElementById('editalPerformance');if(!box)return;box.innerHTML=data.editais.map(e=>{let old=data.active;data.active=e.id;ensureSubjects();let st=sumStats();data.active=old;return`<div class="card" onclick="setActive('${e.id}')" style="cursor:pointer"><span class="badge ${e.id===data.active?'black':'gray'}">${e.banca}</span><h3 style="margin-top:10px">${e.nome}</h3><p class="desc">${e.sub}</p><div class="progress"><div class="fill" style="width:${st.accuracy}%"></div></div><div class="topic-stats"><div><strong>${hm(st.secs)}</strong><br>tempo</div><div><strong>${st.q}</strong><br>questões</div><div><strong>${st.accuracy}%</strong><br>acerto</div><div><strong>${st.p}</strong><br>páginas</div><div><strong>${st.days}</strong><br>dias</div></div></div>`}).join('')}
+function renderHabits(){let dates=[...Array(7)].map((_,i)=>{let d=new Date();d.setDate(d.getDate()-d.getDay()+i);return d.toISOString().slice(0,10)}),total=data.habits.length*dates.length,done=0;let rows=data.habits.map(h=>`<tr><td>${h.name}</td>${dates.map(d=>{let c=h.checks[d];if(c)done++;return`<td><input class="check" type="checkbox" ${c?'checked':''} onchange="toggleHabit(${h.id},'${d}',this.checked)"></td>`}).join('')}</tr>`).join('');let el=document.getElementById('habitTable');if(el)el.innerHTML=`<table class="habit-grid"><thead><tr><th>Meus Hábitos</th>${dates.map(d=>`<th>${fmtDate(d).slice(0,5)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;setText('habitProgress',total?Math.round(done/total*100)+'%':'0%');setText('habitDone',done);setText('habitTotal',total)}
+function addHabit(){let n=document.getElementById('habitName').value.trim();if(!n)return;data.habits.push({id:Date.now(),name:n,checks:{}});document.getElementById('habitName').value='';store();render()}
+function toggleHabit(id,d,v){let h=data.habits.find(x=>x.id===id);if(h)h.checks[d]=v;store();render()}
+function renderEditalDetails(){let e=activeEdital(),el=document.getElementById('editalDetails');if(!el)return;el.innerHTML=`<div class="card"><span class="badge black">${e.banca}</span><h3 style="margin-top:12px">${e.nome}</h3><p class="desc">${e.sub}</p><div class="grid g2" style="margin-top:14px"><div class="mini"><strong>${fmtDate(e.prova)}</strong><span>data da prova</span></div><div class="mini"><strong>${e.salario}</strong><span>remuneração</span></div><div class="mini"><strong>${e.requisito}</strong><span>requisito</span></div><div class="mini"><strong>${subjects().length}</strong><span>matérias</span></div></div></div><div class="card"><h3>Matérias do edital</h3>${subjects().map(s=>`<div class="item"><strong>${s.name}</strong><p class="desc">${s.topics.length} assuntos</p></div>`).join('')}</div>`}
+function renderGoals(){let el=document.getElementById('subjectGoals');if(!el)return;el.innerHTML=subjects().map(sub=>{let pages=sub.topics.reduce((a,t)=>a+Number(t.pages||0),0),q=sub.topics.reduce((a,t)=>a+Number(t.questions||0),0),c=sub.topics.reduce((a,t)=>a+Number(t.correct||0),0),secs=data.sessions.filter(x=>x.edital===data.active&&x.subject===sub.name).reduce((a,x)=>a+x.seconds,0),prog=sub.metaPages?Math.min(100,Math.round(pages/sub.metaPages*100)):0;return`<div class="subject-row"><h3>${sub.name}</h3><div class="progress"><div class="fill" style="width:${prog}%"></div></div><div class="topic-stats"><div><strong>${pages}/${sub.metaPages||0}</strong><br>páginas</div><div><strong>${q}</strong><br>questões</div><div><strong>${acc(c,q)}%</strong><br>acertos</div><div><strong>${hm(secs)}</strong><br>tempo</div><div><strong>${prog}%</strong><br>progresso</div></div></div>`}).join('')}
+function renderDropdowns(){let editalOpts=data.editais.map(e=>`<option value="${e.id}" ${e.id===data.active?'selected':''}>${e.nome}</option>`).join('');['studyEdital','qEdital','editEdital'].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=editalOpts});let opts=subjects().map(s=>`<option>${s.name}</option>`).join('');['studySubject','qSubject','editSubject'].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=opts});refreshTopicOptions();refreshQuestionTopics()}
+function refreshTopicOptions(){let sel=document.getElementById('studySubject'),topic=document.getElementById('studyTopic');if(!sel||!topic)return;let s=subjects().find(x=>x.name===sel.value)||subjects()[0];topic.innerHTML=(s?.topics||[]).map(t=>`<option>${t.name}</option>`).join('')}
+function refreshQuestionTopics(){let sel=document.getElementById('qSubject'),topic=document.getElementById('qTopic');if(!sel||!topic)return;let s=subjects().find(x=>x.name===sel.value)||subjects()[0];topic.innerHTML=(s?.topics||[]).map(t=>`<option>${t.name}</option>`).join('')}
+function startTimer(){if(running)return;running=true;int=setInterval(()=>{timer++;updateTimer()},1000)}
+function pauseTimer(){running=false;clearInterval(int);updateTimer()}
+function resetTimer(){running=false;clearInterval(int);timer=0;updateTimer()}
+function updateTimer(){setText('timerText',seconds(timer));setText('timerStatus',running?'Cronômetro em andamento':timer?'Sessão pausada':'Pronto para iniciar')}
+function saveSession(){let sub=document.getElementById('studySubject').value,top=document.getElementById('studyTopic').value,type=document.getElementById('studyType').value,pages=Number(document.getElementById('studyPages').value||0);if(!timer)return alert('Inicie o cronômetro antes de salvar.');let subject=subjects().find(s=>s.name===sub),topic=subject?.topics.find(t=>t.name===top);if(!topic)return;topic.status='Estudado';topic.pages+=pages;topic.studiedAt=today();data.sessions.unshift({id:Date.now(),edital:data.active,subject:sub,topic:top,type,seconds:timer,date:today(),pages});store();resetTimer();render()}
+function renderHistory(){let el=document.getElementById('historyList');if(!el)return;el.innerHTML=data.sessions.filter(s=>s.edital===data.active).map(s=>`<div class="item"><strong>${s.subject}</strong><p class="desc">${s.topic} • ${s.type} • ${fmtDate(s.date)}</p><span class="badge black">${seconds(s.seconds)}</span></div>`).join('')||'<p class="desc">Nenhuma sessão salva.</p>'}
+function addDays(d,n){let x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+function renderReviews(){let el=document.getElementById('reviewList');if(!el)return;let rev=allTopics().filter(t=>t.status==='Estudado').flatMap(t=>[7,14,21].map(c=>({...t,cycle:c,date:addDays(t.studiedAt,c)})));el.innerHTML=rev.map(r=>`<div class="card"><span class="badge black">${r.cycle} dias</span><h3 style="margin-top:10px">${r.name}</h3><p class="desc">${r.subject}</p><h3>${fmtDate(r.date)}</h3></div>`).join('')||'<p class="desc">Nenhuma revisão agendada.</p>'}
+function saveQuestions(){let sub=document.getElementById('qSubject').value,top=document.getElementById('qTopic').value,total=Number(qTotal.value||0),cor=Number(qCorrect.value||0),wrong=Number(qWrong.value||0),subject=subjects().find(s=>s.name===sub),topic=subject?.topics.find(t=>t.name===top);if(!topic)return;topic.questions+=total;topic.correct+=cor;topic.wrong+=wrong;if(wrong>0)data.errors.unshift({id:Date.now(),edital:data.active,subject:sub,topic:top,question:qText.value||'Questão não informada',reason:qReason.value||'Motivo não informado',explain:qExplain.value||'Explicação não informada',date:addDays(today(),7)});store();let msg=document.getElementById('qMsg');if(msg){msg.textContent='Salvo com sucesso.';msg.style.display='block'}render()}
+function renderPerformance(){let el=document.getElementById('performanceList');if(!el)return;el.innerHTML=allTopics().map(t=>`<div class="item"><strong>${t.name}</strong><p class="desc">${t.subject}</p><div class="progress"><div class="fill" style="width:${acc(t.correct,t.questions)}%"></div></div><div class="topic-stats"><div><strong>${t.questions}</strong><br>questões</div><div><strong>${t.correct}</strong><br>acertos</div><div><strong>${t.wrong}</strong><br>erros</div><div><strong>${acc(t.correct,t.questions)}%</strong><br>acerto</div><div><strong>${t.pages}</strong><br>páginas</div></div></div>`).join('')}
+function renderErrors(){let el=document.getElementById('errorList');if(!el)return;el.innerHTML=data.errors.filter(e=>e.edital===data.active).map(e=>`<div class="card"><span class="badge red">Erro</span><h3 style="margin-top:10px">${e.topic}</h3><p class="desc">${e.subject}</p><div class="item"><strong>Questão</strong><p>${e.question}</p></div><div class="item"><strong>Por que errei?</strong><p>${e.reason}</p></div><div class="item"><strong>Explicação correta</strong><p>${e.explain}</p></div><p class="badge black">Revisar em ${fmtDate(e.date)}</p></div>`).join('')||'<p class="desc">Nenhum erro registrado.</p>'}
+function saveCountdownDates(){
+  data.countdown={start:document.getElementById('countStart')?.value||'',end:document.getElementById('countEnd')?.value||''};
+  store();
+  updateCountdown();
+}
+function loadCountdownDates(){
+  if(!data.countdown)data.countdown={start:'',end:''};
+  let start=document.getElementById('countStart'),end=document.getElementById('countEnd');
+  if(start&&!start.value)start.value=data.countdown.start||'';
+  if(end&&!end.value)end.value=data.countdown.end||'';
+}
+function updateCountdown(){
+  let main=document.getElementById('countdownMain');
+  if(!main)return;
+  let startVal=document.getElementById('countStart')?.value||data.countdown?.start||'';
+  let endVal=document.getElementById('countEnd')?.value||data.countdown?.end||'';
+  if(!startVal||!endVal){setText('countdownMain','Defina as datas');setText('countTotalDays','0');setText('countRemainingDays','0');setText('countElapsedDays','0');return;}
+  let now=new Date();
+  let start=new Date(startVal+'T00:00:00');
+  let end=new Date(endVal+'T23:59:59');
+  let total=Math.max(0,Math.ceil((end-start)/86400000)+1);
+  let remaining=Math.max(0,Math.ceil((end-now)/86400000));
+  let elapsed=Math.min(total,Math.max(0,Math.floor((now-start)/86400000)+1));
+  setText('countTotalDays',total);
+  setText('countRemainingDays',remaining);
+  setText('countElapsedDays',elapsed);
+  let diff=end-now;
+  if(diff<=0){setText('countdownMain','Período finalizado');return;}
+  let d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+  setText('countdownMain',`${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}min ${String(s).padStart(2,'0')}s`);
+}
+if(!countdownInterval){countdownInterval=setInterval(updateCountdown,1000)}
+function generatePlan(){let start=planStart.value,exam=planExam.value||activeEdital().prova,subs=Number(planSubjects.value||2),min=Number(planMinutes.value||60);if(!start||!exam)return alert('Informe início e prova.');let s=new Date(start+'T00:00:00'),e=new Date(exam+'T00:00:00'),names=subjects().map(x=>x.name),i=0,html='';while(s<=e&&i<60){let day=s.toISOString().slice(0,10),mat=[];for(let j=0;j<subs;j++)mat.push(names[(i+j)%names.length]);html+=`<div class="item"><strong>${fmtDate(day)}</strong><p class="desc">${mat.join(' + ')} • ${subs*min}min</p></div>`;s.setDate(s.getDate()+1);i++}planList.innerHTML=html}
+function generateCycle(){let min=Number(cycleMinutes.value||60),blocks=Number(cycleBlocks.value||12),model=cycleModel.value,names=subjects().map(x=>x.name),html='';for(let i=0;i<blocks;i++){let materia=names[i%names.length];let complemento=model==='questoes'?' + questões ao final':model==='revisao'?' + revisão 7-14-21':' estudo principal';html+=`<div class="item"><strong>Bloco ${i+1}</strong><p class="desc">${materia} • ${min}min • ${complemento}</p></div>`}cycleList.innerHTML=html}
+function addSubject(){let n=document.getElementById('newSubject').value.trim();if(!n)return;subjects().push({id:Date.now(),name:n,metaPages:0,topics:[]});document.getElementById('newSubject').value='';store();render()}
+function addTopic(){let s=subjects().find(x=>x.name===document.getElementById('editSubject').value),n=document.getElementById('newTopic').value.trim();if(!s||!n)return;s.topics.push({id:Date.now(),name:n,status:'Não iniciado',pages:0,questions:0,correct:0,wrong:0});document.getElementById('newTopic').value='';store();render()}
+function renderEditList(){let el=document.getElementById('editList');if(!el)return;el.innerHTML=subjects().map(s=>`<div class="item"><strong>${s.name}</strong><p class="desc">${s.topics.length} assuntos</p><label>Meta de páginas<input type="number" value="${s.metaPages||0}" onchange="sMeta('${s.id}',this.value)"></label></div>`).join('')}
+function sMeta(id,v){let s=subjects().find(x=>String(x.id)===String(id));if(s)s.metaPages=Number(v||0);store();render()}
+render();
+</script>
+</body>
+</html>
